@@ -14,11 +14,16 @@ class PublicationTests(unittest.TestCase):
         with self.assertRaises(ValueError): project.validate(self.root,publication=True)
     def test_all_exports(self):
         d.generate(self.root,self.meta);project.seal(self.root);project.validate(self.root,publication=True)
-        cff=json.loads((self.root/'CITATION.cff').read_text());self.assertEqual(cff['preferred-citation']['type'],'unpublished');self.assertEqual(cff['preferred-citation']['title'],'A manuscript')
+        cff={k:json.loads(v) for k,v in (x.split(': ',1) for x in (self.root/'CITATION.cff').read_text().splitlines())};self.assertEqual(cff['preferred-citation']['type'],'unpublished');self.assertEqual(cff['preferred-citation']['title'],'A manuscript')
         self.assertIn('@misc{researchpaper,',(self.root/'CITATION.bib').read_text());self.assertIn('@misc{researchpackage,',(self.root/'CITATION.bib').read_text())
     def test_drift(self):
         d.generate(self.root,self.meta);(self.root/'CITATION.bib').write_text('modified')
         with self.assertRaises(ValueError): project.seal(self.root)
+    def test_older_whole_file_json_still_valid(self):
+        d.generate(self.root,self.meta);cff=self.root/'CITATION.cff'
+        cff.write_text(json.dumps(d.build(self.meta),indent=2)+'\n');project.seal(self.root);project.validate(self.root,publication=True)
+        cff.write_text(json.dumps(d.build(dict(self.meta,title='Changed')),indent=2)+'\n')
+        with self.assertRaises(ValueError): d.check(self.root)
     def test_distinct_dois(self):
         with self.assertRaises(ValueError): d.build(dict(self.meta,doi='10.1234/abc',**{'paper-doi':'10.1234/ABC'}))
     def test_paper_url_rejects_credentials(self):

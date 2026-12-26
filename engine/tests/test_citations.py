@@ -35,6 +35,6 @@ class CitationTests(unittest.TestCase):
         r=dict(self.r,authors=['Example Organization'],corporate_authors=['Example Organization']);self.ledger([r]);citations.generate(self.root);self.assertIn('author = {{Example Organization}}',(self.root/'paper/references.bib').read_text())
     def test_discovery_cff(self):
         meta={'title':'Example result','authors':[{'given-names':'Jane','family-names':'Smith'}],'repository-code':'https://github.com/example/result','version':'1.0'}
-        p=discovery_citation.generate(self.root,meta);self.assertEqual(json.loads(p.read_text())['cff-version'],'1.2.0');project.seal(self.root);project.validate(self.root);self.assertRaises(FileExistsError,discovery_citation.generate,self.root,meta)
+        p=discovery_citation.generate(self.root,meta);self.assertEqual(p.read_text().splitlines()[0],'cff-version: "1.2.0"');project.seal(self.root);project.validate(self.root);self.assertRaises(FileExistsError,discovery_citation.generate,self.root,meta)
     def test_discovery_reject_placeholder(self):
         self.assertRaises(ValueError,discovery_citation.build,{'title':'[Title]','authors':[{'name':'[Author]'}],'repository-code':'https://example.com'})

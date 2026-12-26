@@ -60,6 +60,10 @@ def build(data):
     return cff
 
 
+def cff_text(cff):
+    """YAML with one line per field. Values are JSON, which YAML accepts; whole-file JSON fails cffconvert."""
+    return ''.join(f'{k}: {json.dumps(v, ensure_ascii=False)}\n' for k, v in cff.items())
+
 def render(data):
     cff = build(data)
     paper = cff['preferred-citation']
@@ -75,7 +79,7 @@ def render(data):
         return '@misc{' + key + ',\n' + ',\n'.join('  ' + k + ' = {' + v + '}' for k, v in pairs) + '\n}\n'
     b = bib('researchpackage', cff['title'], cff['repository-code'], cff.get('doi'), cff.get('version')) + '\n' + bib('researchpaper', paper['title'], paper['url'], paper.get('doi'))
     m = '# How to cite\n\nUse the paper citation for mathematical claims and the repository citation for reproducibility artifacts. Manuscript status is not a peer-review claim.\n\n## Manuscript and research package (BibTeX)\n\n```bibtex\n' + b + '```\n\nGitHub-compatible metadata: `CITATION.cff`. Cite the exact revision used; add a DOI only after it is actually issued and verified.\n'
-    return dict(zip(FILES, (json.dumps(cff, ensure_ascii=False, indent=2)+'\n', b, m)))
+    return dict(zip(FILES, (cff_text(cff), b, m)))
 
 
 def generate(root, metadata):
@@ -104,7 +108,9 @@ def check(root, required=False):
     if required and ('paper-url' not in data or data['paper-url'].rstrip('/') == data['repository-code'].rstrip('/')):
         raise ValueError('publication requires a distinct actual manuscript URL')
     for name, expected in render(data).items():
-        if (root/name).read_text(encoding='utf-8') != expected:
+        # Packages made before cff_text existed hold the same data as whole-file JSON.
+        older = json.dumps(build(data), ensure_ascii=False, indent=2)+'\n' if name == 'CITATION.cff' else expected
+        if (root/name).read_text(encoding='utf-8') not in (expected, older):
             raise ValueError('stale discovery citation: '+name)
     return True
 

@@ -28,7 +28,8 @@ class InventionTests(unittest.TestCase):
     def test_false_target(self):
         s=target();s['terms'].append([[0,0],-1]);self.assertEqual(invent(s)['status'],'unknown');h=auto_discharge(new(p.statement(s)));self.assertEqual(h['nodes']['goal']['status'],'refuted')
     def test_unknown_not_proof(self):
-        s=dict(variables=['x','y'],domain='real',relation='nonnegative',terms=[[[4,2],1],[[2,4],1],[[2,2],-3],[[0,0],1]])
+        # Robinson's form at z=1: nonnegative but not a sum of squares, and beyond the current adapters.
+        s=dict(variables=['x','y'],domain='real',relation='nonnegative',terms=[[[6,0],1],[[0,6],1],[[0,0],1],[[4,2],-1],[[2,4],-1],[[4,0],-1],[[0,4],-1],[[2,0],-1],[[0,2],-1],[[2,2],3]])
         r=invent(s);self.assertEqual(r['status'],'unknown');self.assertFalse(replay(s,r));g=auto_discharge(new(p.statement(s)));self.assertNotIn('goal',closure(g));self.assertEqual(auto_discharge(g),g)
     def test_existing_route_preserved(self):
         g=apply(new(p.statement(target())),[dict(op='claim',id='aux',statement='Unrelated candidate'),dict(op='derive',id='edge',parent='goal',premises=['aux'],argument='candidate')]);h=auto_discharge(g);self.assertNotIn('goal',closure(h));self.assertEqual(set(h['edges']),{'edge'})
