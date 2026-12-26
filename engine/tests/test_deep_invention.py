@@ -121,7 +121,7 @@ class DeepInventionTests(unittest.TestCase):
         goal=sr.statement(ratio(1));g=auto_discharge(new(goal))
         self.assertEqual(audit(g)['status'],'proved')
         self.assertTrue(bundle_replay(bundle_export(g),goal))
-        self.assertIn('Sharp cone ratio inequality',prompt(new(goal),plan(new(goal)))
+        self.assertIn('Sharp cone ratio inequality',prompt(new(goal),plan(new(goal))))
         with self.assertRaises(ValueError):
             apply(new(goal),[dict(op='observe',id='transport-moment-fake',focus='goal',kind='transfer',detail='fake')])
 

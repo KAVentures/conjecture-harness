@@ -16,7 +16,7 @@ class TransformTests(unittest.TestCase):
     def test_quartic_proof(self):
         s=spec(3);self.assertEqual(p.solve(s)['status'],'unknown');r=solve(s);self.assertEqual(r['status'],'proved');self.assertTrue(p.replay(s,r['certificate']));self.assertEqual(r['translation'],'3')
     def test_quartic_counterexample(self):
-        s=spec(7,1);self.assertEqual(p.solve(s)['status'],'unknown');r=solve(s);self.assertEqual(r['status'],'counterexample');self.assertEqual(r['certificate']['point'],['7']);self.assertTrue(p.replay(s,r['certificate']))
+        s=spec(7,1);b=p.solve(s);self.assertEqual(b['status'],'counterexample');self.assertTrue(p.replay(s,b['certificate']));r=solve(s);self.assertEqual(r['status'],'counterexample');self.assertEqual(r['certificate']['point'],['7']);self.assertTrue(p.replay(s,r['certificate']))
     def test_orthant_no_transport(self):self.assertEqual(solve(spec(-3,1,'nonnegative'))['status'],'unknown')
     def test_zero_shift(self):self.assertEqual(solve(spec(0))['status'],'unknown')
     def test_runner_proof(self):
